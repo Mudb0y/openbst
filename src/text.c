@@ -190,16 +190,30 @@ const bst_tabmap BST_MAP_1998_ENG = {
         [BST_S_ORD_FIRST]= 0x00102400, [BST_S_ORD_TIETH]= 0x00102404,
         [BST_S_ORD_TH]   = 0x00102408, [BST_S_GRPSEP]   = 0x00102410,
         [BST_S_PLURAL]   = 0x00102400,
-        [BST_S_DIGITS]   = 0x00101f76, [BST_S_TENS]     = 0x00101fe0,
-        [BST_S_TEENS]    = 0x00102058, [BST_S_SCALES]   = 0x00102140,
-        [BST_S_ZERO]     = 0x00102036,
+        /* The original reads these at ds:[bx+0x1f7a], ds:[bx+0x1fe0] and
+           ds:[bx+0x205c] (indexed by the digit's character code), says zero
+           from ds:[0x203a] and takes the scale words from the table at
+           0x102174 ("thousand" in slot 1).  The digit and teen bases were
+           four bytes early, which read every digit and teen one too low,
+           and the scale base pointed into another table (issue #2). */
+        [BST_S_DIGITS]   = 0x00101f7a, [BST_S_TENS]     = 0x00101fe0,
+        [BST_S_TEENS]    = 0x0010205c, [BST_S_SCALES]   = 0x00102174,
+        [BST_S_ZERO]     = 0x0010203a,
     },
 };
 
 /* The other five 1998 languages, written by tools/analysis/mkmap.py, which
-   reproduces the English map above address for address. */
+   reproduces the English map above address for address.  Their number
+   entries (digits, tens, teens, zero, scales and the number switches) were
+   corrected by hand afterwards, from the addresses the original modules'
+   own number code reads (ds:[bx+...] for the digit, tens and teen tables,
+   the far-pointer table for the scale words), so mkmap.py no longer
+   reproduces those lines. */
 /* KGMDUT. */
 const bst_tabmap BST_MAP_1998_DUT = {
+    /* Number switches as in the 2006 build of the language; without them
+       the build read numbers the English way. */
+    .num_scale_kind = 3, .num_kind = 3, .num_group_kind = 3, .num_two_kind = 1,
     .dict_silent    = 'o',
     .trie_ent       = 3,
     .trn_flank_tenths = 7,
@@ -276,6 +290,7 @@ const bst_tabmap BST_MAP_1998_DUT = {
     .voice_span = 500,
     .vowel_dur_shift = 0, .code_shift = 9,
     .s = {
+        [BST_S_ONE_ALT] = 0x000a25e6,
         [BST_S_AND] = 0x000a25d2,
         [BST_S_CENTS] = 0x000a25de,
         [BST_S_DIGITS] = 0x000a2242,
@@ -292,8 +307,8 @@ const bst_tabmap BST_MAP_1998_DUT = {
         [BST_S_ORD_TIETH] = 0x000a262e,
         [BST_S_PLURAL] = 0x000a262a,
         [BST_S_POINT] = 0x000a25ee,
-        [BST_S_SCALES] = 0x000a240c,
-        [BST_S_TEENS] = 0x000a2324,
+        [BST_S_SCALES] = 0x000a243c,
+        [BST_S_TEENS] = 0x000a2328,
         [BST_S_TENS] = 0x000a22b4,
         [BST_S_ZERO] = 0x000a2302,
     },
@@ -476,6 +491,9 @@ const bst_tabmap BST_MAP_1998_FRN = {
 
 /* KGMGRM. */
 const bst_tabmap BST_MAP_1998_GRM = {
+    /* Number switches as in the 2006 build of the language; without them
+       the build read numbers the English way. */
+    .num_scale_kind = 4, .num_kind = 2, .num_spell_fives = 1, .num_group_kind = 2, .num_two_kind = 1,
     .run_stop_skip  = 0x1D,
     .dict_silent    = 'n',
     .trie_ent       = 3,
@@ -547,6 +565,8 @@ const bst_tabmap BST_MAP_1998_GRM = {
     .voice_span = 450,
     .vowel_dur_shift = 1, .trn_round = 0, .code_shift = 8,
     .s = {
+        [BST_S_ONE_BIG] = 0x000a26a4,
+        [BST_S_ONE_ALT] = 0x000a26a0,
         [BST_S_AND] = 0x000a268c,
         [BST_S_CENTS] = 0x000a2698,
         [BST_S_DIGITS] = 0x000a2258,
@@ -563,7 +583,7 @@ const bst_tabmap BST_MAP_1998_GRM = {
         [BST_S_ORD_TIETH] = 0x000a26e8,
         [BST_S_PLURAL] = 0x000a26e4,
         [BST_S_POINT] = 0x000a26a8,
-        [BST_S_SCALES] = 0x000a2430,
+        [BST_S_SCALES] = 0x000a245e,
         [BST_S_TEENS] = 0x000a2348,
         [BST_S_TENS] = 0x000a22ce,
         [BST_S_ZERO] = 0x000a2318,
@@ -607,6 +627,9 @@ const bst_tabmap BST_MAP_1998_GRM = {
 
 /* KGMITL. */
 const bst_tabmap BST_MAP_1998_ITL = {
+    /* Number switches as in the 2006 build of the language; without them
+       the build read numbers the English way. */
+    .num_kind = 1, .num_group_kind = 3, .num_scale_kind = 1,
     .no_weak_mark   = 1,
     .dict_silent    = 'o',
     .trie_ent       = 3,
@@ -678,9 +701,10 @@ const bst_tabmap BST_MAP_1998_ITL = {
     .voice_span = 130,
     .vowel_dur_shift = 1, .trn_round = 0, .code_shift = -12,
     .s = {
+        [BST_S_SCALE_PL] = 0x000a2598,
         [BST_S_AND] = 0x000a2544,
         [BST_S_CENTS] = 0x000a2550,
-        [BST_S_DIGITS] = 0x000a209e,
+        [BST_S_DIGITS] = 0x000a202a,
         [BST_S_DOLLARS] = 0x000A2540, [BST_S_DOLLAR] = 0x000A253C,
         [BST_S_GRPSEP] = 0x000a25ac,
         [BST_S_HUNDRED] = 0x000a2554,
@@ -694,10 +718,10 @@ const bst_tabmap BST_MAP_1998_ITL = {
         [BST_S_ORD_TIETH] = 0x000a25a0,
         [BST_S_PLURAL] = 0x000a259c,
         [BST_S_POINT] = 0x000a2560,
-        [BST_S_SCALES] = 0x000a22a2,
-        [BST_S_TEENS] = 0x000a21ba,
-        [BST_S_TENS] = 0x000a2126,
-        [BST_S_ZERO] = 0x000a215e,
+        [BST_S_SCALES] = 0x000a22d4,
+        [BST_S_TEENS] = 0x000a2126,
+        [BST_S_TENS] = 0x000a209e,
+        [BST_S_ZERO] = 0x000a20ea,
     },
     .bucket_index = { 0x0008139e, 0x00082018, 0x0008290a, 0x00083408, 0x00083d60, 0x000847de, 0x00084dd8, 0x0008535c, 0x00085a72, 0x00085f98, 0x000862a2, 0x00086634, 0x00086b7c, 0x00086edc, 0x00086fc8, },
     .bucket_data  = { 0x0008009c, 0x000813f2, 0x0008204e, 0x00082930, 0x0008343a, 0x00083d8a, 0x0008480e, 0x00084df4, 0x00085378, 0x00085a92, 0x00085fb2, 0x000862b4, 0x00086648, 0x00086b96, 0x00086eee, },
@@ -738,6 +762,9 @@ const bst_tabmap BST_MAP_1998_ITL = {
 
 /* KGMSPN. */
 const bst_tabmap BST_MAP_1998_SPN = {
+    /* Number switches as in the 2006 build of the language; without them
+       the build read numbers the English way. */
+    .num_two_kind = 2, .num_kind = 1, .num_group_kind = 1, .num_scale_kind = 2,
     .dict_silent    = 'o',
     .trie_ent       = 3,
     .no_suffix      = 1,
@@ -811,9 +838,10 @@ const bst_tabmap BST_MAP_1998_SPN = {
     .voice_span = 120,
     .vowel_dur_shift = 1, .trn_round = 0, .code_shift = -13,
     .s = {
+        [BST_S_HUNDREDS] = 0x000a1f9c,
         [BST_S_AND] = 0x000a22a4,
         [BST_S_CENTS] = 0x000a22b0,
-        [BST_S_DIGITS] = 0x000a1e82,
+        [BST_S_DIGITS] = 0x000a1e06,
         [BST_S_DOLLARS] = 0x000A22A0, [BST_S_DOLLAR] = 0x000A229C,
         [BST_S_GRPSEP] = 0x000a230c,
         [BST_S_HUNDRED] = 0x000a22b4,
@@ -827,10 +855,10 @@ const bst_tabmap BST_MAP_1998_SPN = {
         [BST_S_ORD_TIETH] = 0x000a2300,
         [BST_S_PLURAL] = 0x000a22fc,
         [BST_S_POINT] = 0x000a22c0,
-        [BST_S_SCALES] = 0x000a2084,
-        [BST_S_TEENS] = 0x000a1f9c,
-        [BST_S_TENS] = 0x000a1f00,
-        [BST_S_ZERO] = 0x000a1f42,
+        [BST_S_SCALES] = 0x000a20a6,
+        [BST_S_TEENS] = 0x000a1f00,
+        [BST_S_TENS] = 0x000a1e82,
+        [BST_S_ZERO] = 0x000a1ec6,
     },
     .bucket_index = { 0x000800d0, 0x000800e4, 0x000800f2, 0x00080282, 0x0008011c, 0x00080144, 0x00080170, 0x00080188, 0x000801bc, 0x000801ce, 0x000801e0, 0x00080206, 0x0008021e, 0x00080248, 0x0008027a, },
     .bucket_data  = { 0x0008007c, 0x000800d6, 0x000800ea, 0x00080280, 0x000800f8, 0x00080122, 0x0008014a, 0x00080176, 0x0008018e, 0x000801c2, 0x000801d4, 0x000801e6, 0x0008020c, 0x00080224, 0x0008024e, },
