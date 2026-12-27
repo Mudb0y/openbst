@@ -23,7 +23,7 @@ static void wav(FILE *f, long n, int rate) {
 int main(int argc, char **argv) {
     const char *name = "2006ENG", *dll = NULL;
     int raw = 0, list = 0;
-    int pitch = -1, top = -1, level = -1, voice = -1, rate = -1;
+    int pitch = -1, top = -1, level = -1, voice = -1, rate = -1, dict95 = -1;
 
     int i = 1;
     for (; i < argc && argv[i][0] == '-'; i++) {
@@ -37,6 +37,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--level")) level = (int)strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--voice")) voice = (int)strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--rate"))  rate  = (int)strtol(argv[++i], NULL, 0);
+        else if (!strcmp(argv[i], "--dict1995")) dict95 = (int)strtol(argv[++i], NULL, 0);
         else break;
     }
 
@@ -73,6 +74,7 @@ int main(int argc, char **argv) {
     if (level >= 0) bst_set(h, "level", level);
     if (voice >= 0) bst_set(h, "voice", voice);
     if (rate >= 0)  bst_set(h, "rate", rate);
+    if (dict95 >= 0) bst_set(h, "dict1995", dict95);
 
     char text[1 << 16];
     size_t n = 0;
