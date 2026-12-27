@@ -85,6 +85,10 @@ struct bst {
     bst_tables   tab;
 
     int base, top, level, voice, rate;
+    /* dict1995: the 2006 English build looks a word up in the 1995 build's
+       dictionary when its own has no entry. Off by default. */
+    int dict1995;
+    bst *fallback;
     int gflags, defexc, gain_base, gain_adj, aflags;
 
     /* The working buffers, here rather than on the stack because the frame
@@ -118,6 +122,7 @@ static bst *settle(bst *h, const build *b) {
     h->level = b->map->init_level ? b->map->init_level : 3;
     h->voice = b->voice;
     h->rate = 0;
+    h->dict1995 = 0;
     h->gflags = 0;
     h->defexc = 0x30;
     h->gain_base = 0x10;
@@ -164,6 +169,7 @@ bst *bst_open(const char *name) {
 
 void bst_close(bst *h) {
     if (!h) return;
+    bst_close(h->fallback);
     bst_image_free(&h->img);
     free(h);
 }
@@ -183,6 +189,7 @@ static int *setting(bst *h, const char *name) {
     if (!strcmp(name, "level")) return &h->level;
     if (!strcmp(name, "voice")) return &h->voice;
     if (!strcmp(name, "rate"))  return &h->rate;
+    if (!strcmp(name, "dict1995")) return &h->dict1995;
     return NULL;
 }
 
@@ -215,6 +222,11 @@ static long run(bst *h, const char *text, int16_t *out, long max) {
     long used = 0;
 
     memset(&voice, 0, sizeof voice);
+    h->img.dict_fallback = NULL;
+    if (h->dict1995 && !strcmp(h->b->name, "2006ENG")) {
+        if (!h->fallback) h->fallback = bst_open("1995");
+        if (h->fallback) h->img.dict_fallback = &h->fallback->img;
+    }
     bst_synth_init(&synth, &h->tab);
     bst_tok_init(&tk, &h->img, text);
     bst_assemble_init(&z, &h->img, h->stream);

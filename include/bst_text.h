@@ -590,6 +590,10 @@ typedef struct {
        handed over: a 16-bit module has to be laid out and relocated before
        any of its pointers mean anything. */
     void *own;
+    /* Another build's image whose pronunciation dictionary answers for words
+       this build's own dictionary does not have (the "dict1995" setting).
+       NULL, the default, leaves the build exactly as the original. */
+    const void *dict_fallback;
 } bst_image;
 
 /* Set to print each stage's working as it runs -- the stream as assembled,

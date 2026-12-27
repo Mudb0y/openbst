@@ -343,6 +343,19 @@ int bst_word_pronounce(const bst_image *img, const char *word,
         build_out(&b, stream);
         return 1;
     }
+    /* With the dict1995 setting, a word this build's dictionary lacks but the
+       fallback build's has is said the fallback's way. The 2006 English build
+       shares the 1995 build's rules and phoneme codes but dropped hundreds of
+       its entries ("yes", "volume", "was", "until", "Wednesday"...), which it
+       then gets wrong by rule. */
+    if (img->dict_fallback) {
+        const bst_image *fb = (const bst_image *)img->dict_fallback;
+        bst_word fw;
+        bst_recs fr;
+        bst_normalise(fb, word, &fw);
+        if (bst_dict_lookup(fb, &fw, &fr))
+            return bst_word_pronounce(fb, word, recs, stream);
+    }
     bst_lts(img, &w, stream);
     return 0;
 }
